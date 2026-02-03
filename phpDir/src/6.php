@@ -8,20 +8,19 @@
     <?php Navigation(); ?>
 
   </aside>
-  <!--SIDEBAR-->
+  <!--SIDEBAR Step1: Make a form that submits one value to POST super global-->
 
 
   <article class="main-content col-xs-8">
 
-
+<form method="POST">
+    <input type="text" name="username" placeholder="Write your name">
+    <input type="submit" value="Send">
+</form>
     <?php
-
-		// Step1: Make a form that submits one value to POST super global
-
-    
-
- 
-
+    if (isset($_POST['username'])) {
+    echo $_POST['username'];
+}
 
 		?>
 
