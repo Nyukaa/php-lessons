@@ -27,12 +27,28 @@
 		Step 4 - Connect to Database and read data
 
 */
-	
-	?>
+// Create connection
+$connection = new mysqli('db', 'lionUser', 'lionPass', 'lionDB');
+// Check connection
+if ($connection->connect_error) {
+    die("Connection failed: " . $connection->connect_error);
+}
+// Read data
+$query = "SELECT * FROM users";
+$result = $connection->query($query);
+// Display data
+if ($result->num_rows > 0) {
+	// output data of each row
+    while ($row = $result->fetch_assoc()) { 
+        echo $row['username'] . "<br>";
+    }
+} else {
+    echo "No users found.";
+}
 
+$connection->close();
 
-
-
+?>
 
 </article><!--MAIN CONTENT-->
 

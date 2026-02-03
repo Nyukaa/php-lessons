@@ -24,10 +24,13 @@
     Step 1:  Write 
     
     */
-    echo "Hello PHP"
+    echo "Hello PHP";
+   echo 15 % 4;
+    print "Hello PHP";
     
 
     ?>
+    <?= "Hello PHP" ?>
     </body>
 
     </html>
