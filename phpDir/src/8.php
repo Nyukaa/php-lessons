@@ -33,8 +33,8 @@ $plainText = "mySecretPassword";
 // Step 2: Используем функцию crypt() для шифрования
 // Можно добавить "salt" для безопасности
 $salt = "xy"; // простая соль (обычно лучше длиннее)
-$encrypted = crypt($plainText, $salt);
-
+//$encrypted = crypt($plainText, $salt); // bad old version 
+$encrypted = password_hash($plainText, PASSWORD_BCRYPT);
 // Step 3: Присваиваем результат другой переменной (уже сделано в $encrypted)
 
 // Step 4: Выводим результат
