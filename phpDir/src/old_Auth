@@ -1,0 +1,95 @@
+<?php
+require_once 'auth/SupabaseAuth.php';
+
+$auth = null;
+$error = null;
+$success = null;
+$notes = [];
+$user = null;
+$configError = null;
+
+// Initialize the SupabaseAuth class
+try {
+    $auth = new SupabaseAuth();
+    $user = $auth->getCurrentUser();
+} catch (Exception $e) {
+    $configError = "Configuration error: " . $e->getMessage();
+}
+
+// Handle Form actions
+if ($auth && $_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    try {
+
+        // Logout
+        if (isset($_POST['action']) && $_POST['action'] === 'logout') {
+            $auth->logout();
+            header('Location: 11-authentication.php');
+            exit();
+        }
+
+        // Add note
+        if (
+            isset($_POST['action']) &&
+            $_POST['action'] === 'add_note' &&
+            $auth->isLoggedIn()
+        ) {
+
+            $title = trim($_POST['title'] ?? '');
+            $content = trim($_POST['content'] ?? '');
+
+            if (empty($title) || empty($content)) {
+                $error = "Title and content cannot be empty.";
+            } else {
+
+                $auth->insert('user_notes', [
+                    'user_id' => $user['id'],
+                    'title' => $title,
+                    'content' => $content
+                ]);
+
+                $success = "Note added successfully!";
+            }
+        }
+
+        // Delete note
+        if (
+            isset($_POST['action']) &&
+            $_POST['action'] === 'delete_note' &&
+            $auth->isLoggedIn()
+        ) {
+
+            $noteId = intval($_POST['note_id'] ?? 0);
+
+            $auth->delete('user_notes', [
+                'id' => $noteId,
+                'user_id' => $user['id']
+            ]);
+
+            $success = "Note deleted successfully!";
+        }
+
+        // Refresh user
+        $user = $auth->getCurrentUser();
+
+    } catch (Exception $e) {
+        $error = "Error: " . $e->getMessage();
+    }
+}
+
+// Fetch notes
+if ($auth && $auth->isLoggedIn()) {
+    try {
+        $notes = $auth->select('user_notes', [
+            'user_id' => $user['id']
+        ]);
+
+        if (!is_array($notes)) {
+            $notes = [];
+        }
+
+    } catch (Exception $e) {
+        $error = "Error fetching notes: " . $e->getMessage();
+    }
+}
+?>
